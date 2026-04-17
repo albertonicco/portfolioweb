@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alberto Nicco — Front-end Developer &amp; Cinema Engineer</title>
+  <meta name="description" content="Portfolio of Alberto Nicco — Cinema &amp; Media Engineer and front-end developer based in Turin, Italy. React, Kotlin, Android, UX Design.">
+  <meta property="og:title" content="Alberto Nicco — Front-end Developer &amp; Cinema Engineer">
+  <meta property="og:description" content="Building interfaces that move — digitally and on screen.">
+  <meta property="og:type" content="website">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=Space+Mono&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==============================================
+       01 — RESET & CUSTOM PROPERTIES
+    ============================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg:         #0C0D0F;
+      --surface:    #13141A;
+      --surface-2:  #1C1D26;
+      --gold:       #C8A96E;
+      --gold-dim:   rgba(200, 169, 110, 0.30);
+      --gold-trace: rgba(200, 169, 110, 0.08);
+      --teal:       #3D9E8C;
+      --teal-dim:   rgba(61, 158, 140, 0.20);
+      --text-1:     #EDEAE2;
+      --text-2:     #6B6E7D;
+      --border:     rgba(200, 169, 110, 0.10);
+      --border-2:   rgba(200, 169, 110, 0.22);
+
+      --ff-display: 'Cormorant Garamond', Georgia, serif;
+      --ff-sans:    'DM Sans', system-ui, sans-serif;
+      --ff-mono:    'Space Mono', 'Courier New', monospace;
+
+      --max-w:    1160px;
+      --pad-x:    clamp(20px, 5vw, 60px);
+      --nav-h:    64px;
+
+      --ease:      cubic-bezier(0.25, 0.10, 0.25, 1.00);
+      --ease-out:  cubic-bezier(0.00, 0.00, 0.20, 1.00);
+      --ease-in:   cubic-bezier(0.40, 0.00, 1.00, 0.60);
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+    }
+    html::-webkit-scrollbar { display: none; }
+
+    body {
+      background: var(--bg);
+      color: var(--text-1);
+      font-family: var(--ff-sans);
+      font-size: 16px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    img { display: block; max-width: 100%; height: auto; }
+    a   { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    ul { list-style: none; }
+
+    /* ==============================================
+       02 — SCROLL PROGRESS BAR
+    ============================================== */
+    .scroll-bar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 2px;
+      height: 100vh;
+      z-index: 900;
+      pointer-events: none;
+    }
+    .scroll-bar::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: var(--scroll-pct, 0%);
+      background: linear-gradient(to bottom, var(--gold), var(--teal));
+      transition: height 0.08s linear;
+    }
+
+    /* ==============================================
+       03 — CUSTOM CURSOR  (pointer devices only)
+    ============================================== */
+    @media (pointer: fine) {
+      * { cursor: none !important; }
+
+      .cursor-dot {
+        position: fixed;
+        width: 5px;
+        height: 5px;
+        background: var(--gold);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9999;
+        transform: translate(-50%, -50%);
+        transition: opacity 0.2s;
+        will-change: left, top;
+      }
+
+      .cursor-ring {
+        position: fixed;
+        width: 30px;
+        height: 30px;
+        border: 1px solid var(--gold-dim);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9998;
+        transform: translate(-50%, -50%);
+        transition: width 0.35s var(--ease),
+                    height 0.35s var(--ease),
+                    border-color 0.25s;
+        will-change: left, top;
+      }
+      .cursor-ring.expanded {
+        width: 52px;
+        height: 52px;
+        border-color: var(--gold);
+      }
+    }
+
+    /* ==============================================
+       04 — NAVIGATION
+    ============================================== */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 500;
+      height: var(--nav-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--pad-x);
+      border-bottom: 1px solid transparent;
+      transition: background 0.4s var(--ease),
+                  border-color 0.4s,
+                  backdrop-filter 0.4s;
+    }
+    .nav.scrolled {
+      background: rgba(12, 13, 15, 0.90);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom-color: var(--border);
+    }
+
+    .nav-logo {
+      font-family: var(--ff-mono);
+      font-size: 0.80rem;
+      letter-spacing: 0.18em;
+      color: var(--text-1);
+      transition: color 0.2s;
+    }
+    .nav-logo:hover { color: var(--gold); }
+
+    .nav-links {
+      display: none;
+      gap: 40px;
+      align-items: center;
+    }
+    .nav-links a {
+      font-family: var(--ff-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      transition: color 0.2s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -3px;
+      width: 0;
+      height: 1px;
+      background: var(--gold);
+      transition: width 0.28s var(--ease);
+    }
+    .nav-links a:hover         { color: var(--text-1); }
+    .nav-links a:hover::after  { width: 100%; }
+
+    .nav-burger {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      padding: 6px;
+    }
+    .nav-burger span {
+      display: block;
+      width: 22px;
+      height: 1.5px;
+      background: var(--text-1);
+      border-radius: 1px;
+      transition: transform 0.28s var(--ease), opacity 0.2s;
+    }
+    .nav-burger.open span:nth-child(1) { transform: rotate(45deg) translate(4.5px, 4.5px); }
+    .nav-burger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .nav-burger.open span:nth-child(3) { transform: rotate(-45deg) translate(4.5px, -4.5px); }
+
+    .nav-drawer {
+      position: fixed;
+      top: var(--nav-h);
+      left: 0;
+      right: 0;
+      z-index: 499;
+      background: rgba(12, 13, 15, 0.97);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 0 16px;
+      display: none;
+    }
+    .nav-drawer.open { display: block; }
+    .nav-drawer a {
+      display: block;
+      padding: 14px var(--pad-x);
+      font-family: var(--ff-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      border-bottom: 1px solid var(--border);
+      transition: color 0.2s;
+    }
+    .nav-drawer a:last-child { border-bottom: none; }
+    .nav-drawer a:hover { color: var(--gold); }
+
+    /* ==============================================
+       05 — SHARED SECTION UTILITIES
+    ============================================== */
+    .section {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: clamp(80px, 12vw, 140px) var(--pad-x);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: clamp(48px, 8vw, 80px);
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-tag {
+      font-family: var(--ff-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .section-count {
+      font-family: var(--ff-mono);
+      font-size: 0.60rem;
+      letter-spacing: 0.12em;
+      color: var(--text-2);
+    }
+
+    /* Scroll-reveal base state */
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.75s var(--ease-out),
+                  transform 0.75s var(--ease-out);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+    .reveal-d1 { transition-delay: 0.08s; }
+    .reveal-d2 { transition-delay: 0.16s; }
+    .reveal-d3 { transition-delay: 0.24s; }
+    .reveal-d4 { transition-delay: 0.32s; }
+
+    /* ==============================================
+       06 — ENTRY SECTION
+    ============================================== */
+    .entry {
+      min-height: 100svh;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: calc(var(--nav-h) + 20px) var(--pad-x) 80px;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .entry-label {
+      display: block;
+      font-family: var(--ff-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.30em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 30px;
+      opacity: 0;
+      animation: entryFade 0.9s var(--ease-out) 0.15s forwards;
+    }
+
+    .entry-title {
+      font-family: var(--ff-display);
+      font-weight: 300;
+      font-size: clamp(3rem, 8.5vw, 7.2rem);
+      line-height: 1.04;
+      letter-spacing: -0.015em;
+      color: var(--text-1);
+      margin-bottom: 36px;
+      display: flex;
+      flex-direction: column;
+    }
+    .entry-line-1 {
+      display: block;
+      opacity: 0;
+      animation: entryFade 0.9s var(--ease-out) 0.35s forwards;
+    }
+    .entry-line-2 {
+      display: block;
+      color: var(--gold);
+      font-style: italic;
+      opacity: 0;
+      animation: entryFade 0.9s var(--ease-out) 0.55s forwards;
+    }
+
+    .entry-sub {
+      font-size: clamp(0.90rem, 1.8vw, 1.05rem);
+      color: var(--text-2);
+      line-height: 1.75;
+      max-width: 400px;
+      margin-bottom: 52px;
+      opacity: 0;
+      animation: entryFade 0.9s var(--ease-out) 0.75s forwards;
+    }
+
+    .entry-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--ff-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-1);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-2);
+      transition: color 0.2s, border-color 0.2s;
+      opacity: 0;
+      animation: entryFade 0.9s var(--ease-out) 0.95s forwards;
+      width: fit-content;
+    }
+    .entry-cta svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.22s var(--ease);
+    }
+    .entry-cta:hover             { color: var(--gold); border-color: var(--gold); }
+    .entry-cta:hover svg         { transform: translateX(5px); }
+
+    .entry-scroll {
+      position: absolute;
+      bottom: 44px;
+      left: var(--pad-x);
+      font-family: var(--ff-mono);
+      font-size: 0.55rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      writing-mode: vertical-lr;
+      opacity: 0;
+      animation: entryFade 0.9s var(--ease-out) 1.4s forwards;
+    }
+
+    @keyframes entryFade {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* ==============================================
+       07 — WORK SECTION
+    ============================================== */
+    .work-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .work-item {
+      position: relative;
+      border-top: 1px solid var(--border);
+      padding: 44px 0;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .work-item:last-child { border-bottom: 1px solid var(--border); }
+    .work-item:hover      { background: var(--gold-trace); }
+
+    .work-item-inner {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .work-img-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 3px;
+      aspect-ratio: 16 / 9;
+      background: var(--surface);
+    }
+    .work-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      transition: transform 0.65s var(--ease);
+    }
+    .work-item:hover .work-img-wrap img { transform: scale(1.045); }
+
+    /* PlantBuddy — no screenshot placeholder */
+    .work-img-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      position: relative;
+      overflow: hidden;
+    }
+    .work-img-placeholder::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(90deg, transparent 50%, rgba(200,169,110,0.04) 50%),
+        linear-gradient(0deg, transparent 50%, rgba(200,169,110,0.04) 50%);
+      background-size: 36px 36px;
+    }
+    .work-img-placeholder-text {
+      position: relative;
+      z-index: 1;
+      font-family: var(--ff-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      text-align: center;
+      padding: 0 16px;
+    }
+
+    .work-year {
+      position: absolute;
+      top: 44px;
+      right: 0;
+      font-family: var(--ff-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.12em;
+      color: var(--text-2);
+    }
+
+    .work-type {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--ff-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 12px;
+    }
+    .work-type::before {
+      content: '';
+      display: block;
+      width: 18px;
+      height: 1px;
+      background: var(--teal);
+      flex-shrink: 0;
+    }
+
+    .work-title {
+      font-family: var(--ff-display);
+      font-size: clamp(1.8rem, 4vw, 2.9rem);
+      font-weight: 400;
+      line-height: 1.08;
+      color: var(--text-1);
+      margin-bottom: 16px;
+      transition: color 0.2s;
+    }
+    .work-item:hover .work-title { color: var(--gold); }
+
+    .work-desc {
+      font-size: 0.88rem;
+      color: var(--text-2);
+      line-height: 1.7;
+      max-width: 460px;
+      margin-bottom: 22px;
+    }
+
+    .work-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 28px;
+    }
+    .work-tag {
+      font-family: var(--ff-mono);
+      font-size: 0.55rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      border: 1px solid var(--border-2);
+      padding: 4px 10px;
+      border-radius: 2px;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .work-item:hover .work-tag { border-color: var(--gold-dim); color: var(--text-1); }
+
+    .work-cta-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--ff-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      transition: color 0.2s;
+    }
+    .work-cta-label svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.2s;
+    }
+    .work-item:hover .work-cta-label       { color: var(--gold); }
+    .work-item:hover .work-cta-label svg   { transform: translateX(4px); }
+
+    /* ==============================================
+       08 — CAPABILITIES SECTION
+    ============================================== */
+    .capabilities-section { border-top: 1px solid var(--border); }
+
+    .capabilities-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 56px;
+    }
+
+    .cap-col-label {
+      font-family: var(--ff-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 28px;
+    }
+
+    .cap-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .cap-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .cap-item:first-of-type { border-top: 1px solid var(--border); }
+
+    .cap-area {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-1);
+    }
+    .cap-tools {
+      font-family: var(--ff-mono);
+      font-size: 0.60rem;
+      letter-spacing: 0.10em;
+      color: var(--text-2);
+    }
+
+    .cap-text {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .cap-text p {
+      font-size: clamp(0.92rem, 1.5vw, 1.02rem);
+      color: var(--text-2);
+      line-height: 1.82;
+    }
+    .cap-text p strong {
+      color: var(--text-1);
+      font-weight: 500;
+    }
+
+    /* ==============================================
+       09 — CLIENT WORK SECTION
+    ============================================== */
+    .clients-section { border-top: 1px solid var(--border); }
+
+    .clients-intro {
+      font-size: 0.88rem;
+      color: var(--text-2);
+      line-height: 1.72;
+      max-width: 460px;
+      margin-top: -36px;
+      margin-bottom: 52px;
+    }
+
+    .client-card {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+    .client-card:hover { border-color: var(--border-2); }
+
+    .client-card-img {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 21 / 7;
+      background: var(--surface);
+    }
+    .client-card-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 30%;
+      transition: transform 0.65s var(--ease);
+    }
+    .client-card:hover .client-card-img img { transform: scale(1.04); }
+
+    .client-card-body {
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      background: var(--surface);
+    }
+
+    .client-card-type {
+      font-family: var(--ff-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+
+    .client-card-title {
+      font-family: var(--ff-display);
+      font-size: clamp(1.4rem, 3vw, 2.1rem);
+      font-weight: 400;
+      color: var(--text-1);
+    }
+
+    .client-card-desc {
+      font-size: 0.88rem;
+      color: var(--text-2);
+      line-height: 1.7;
+      max-width: 480px;
+    }
+
+    .client-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .client-card-year {
+      font-family: var(--ff-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.14em;
+      color: var(--text-2);
+    }
+
+    .client-card-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--ff-mono);
+      font-size: 0.60rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      transition: gap 0.22s;
+    }
+    .client-card-link svg {
+      width: 12px;
+      height: 12px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .client-card-link:hover { gap: 14px; }
+
+    .client-placeholders {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .client-ph {
+      border: 1px dashed var(--border);
+      border-radius: 4px;
+      padding: 44px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+    }
+    .client-ph span {
+      font-family: var(--ff-mono);
+      font-size: 0.56rem;
+      letter-spacing: 0.20em;
+      text-transform: uppercase;
+      color: var(--border-2);
+    }
+
+    /* ==============================================
+       10 — ABOUT SECTION
+    ============================================== */
+    .about-section { border-top: 1px solid var(--border); }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .about-photo-wrap {
+      position: relative;
+      max-width: 300px;
+    }
+    .about-photo-wrap img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      object-position: center top;
+      filter: grayscale(12%) contrast(1.06);
+      border-radius: 2px;
+      display: block;
+    }
+    .about-photo-badge {
+      position: absolute;
+      bottom: -10px;
+      right: -10px;
+      background: var(--gold);
+      color: var(--bg);
+      font-family: var(--ff-mono);
+      font-size: 0.52rem;
+      letter-spacing: 0.20em;
+      text-transform: uppercase;
+      padding: 6px 11px;
+      font-weight: 400;
+    }
+
+    .about-name {
+      font-family: var(--ff-display);
+      font-size: clamp(2rem, 4.5vw, 3.2rem);
+      font-weight: 300;
+      color: var(--text-1);
+      margin-bottom: 8px;
+    }
+
+    .about-role {
+      font-family: var(--ff-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.20em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 36px;
+    }
+
+    .about-bio {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-bottom: 40px;
+    }
+    .about-bio p {
+      font-size: 0.93rem;
+      color: var(--text-2);
+      line-height: 1.82;
+    }
+    .about-bio p strong {
+      color: var(--text-1);
+      font-weight: 500;
+    }
+
+    .about-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+    }
+    .about-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--ff-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .about-link svg {
+      width: 11px;
+      height: 11px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .about-link:hover         { color: var(--gold); border-color: var(--gold); }
+    .about-link.is-primary    { color: var(--text-1); border-color: var(--border-2); }
+    .about-link.is-primary:hover { color: var(--gold); }
+
+    /* ==============================================
+       11 — FOOTER / CONTACT
+    ============================================== */
+    .footer-wrap {
+      border-top: 1px solid var(--border);
+    }
+    .footer {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: clamp(72px, 12vw, 128px) var(--pad-x) 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 36px;
+    }
+
+    .footer-eyebrow {
+      font-family: var(--ff-mono);
+      font-size: 0.60rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .footer-headline {
+      font-family: var(--ff-display);
+      font-size: clamp(2.4rem, 6vw, 4.8rem);
+      font-weight: 300;
+      font-style: italic;
+      color: var(--text-1);
+      line-height: 1.08;
+    }
+
+    .footer-email {
+      font-family: var(--ff-mono);
+      font-size: clamp(0.70rem, 1.4vw, 0.85rem);
+      letter-spacing: 0.10em;
+      color: var(--text-2);
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .footer-email:hover { color: var(--gold); border-color: var(--gold); }
+
+    .footer-social {
+      display: flex;
+      gap: 36px;
+    }
+    .footer-social a {
+      font-family: var(--ff-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      transition: color 0.2s;
+    }
+    .footer-social a:hover { color: var(--text-1); }
+
+    .footer-bottom {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .footer-bottom span {
+      font-family: var(--ff-mono);
+      font-size: 0.55rem;
+      letter-spacing: 0.14em;
+      color: var(--text-2);
+    }
+
+    /* ==============================================
+       12 — PROJECT MODAL
+    ============================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 700;
+      background: rgba(12, 13, 15, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: var(--nav-h) var(--pad-x) 60px;
+      overflow-y: auto;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s var(--ease);
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 880px;
+      padding-top: 48px;
+      transform: translateY(28px);
+      transition: transform 0.45s var(--ease-out);
+    }
+    .modal-overlay.open .modal {
+      transform: none;
+    }
+
+    .modal-close-btn {
+      position: fixed;
+      top: 18px;
+      right: var(--pad-x);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: none;
+      border: 1px solid var(--border-2);
+      color: var(--text-2);
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.2s, color 0.2s;
+      z-index: 701;
+    }
+    .modal-close-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+    .modal-type {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--ff-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 14px;
+    }
+    .modal-type::before {
+      content: '';
+      display: block;
+      width: 18px;
+      height: 1px;
+      background: var(--teal);
+    }
+
+    .modal-title {
+      font-family: var(--ff-display);
+      font-size: clamp(2.2rem, 5.5vw, 4rem);
+      font-weight: 300;
+      color: var(--text-1);
+      line-height: 1.06;
+      margin-bottom: 36px;
+    }
+
+    .modal-screenshots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-bottom: 40px;
+    }
+    .modal-screenshots img {
+      width: 100%;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      object-fit: cover;
+    }
+
+    /* PlantBuddy screen visualisation */
+    .pb-screens-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 40px;
+    }
+    @media (min-width: 480px) {
+      .pb-screens-grid { grid-template-columns: repeat(6, 1fr); }
+    }
+
+    .pb-screen {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      aspect-ratio: 9 / 16;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 7px 10px;
+      overflow: hidden;
+      position: relative;
+    }
+    .pb-screen::before {
+      content: '';
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 32px;
+      height: 3px;
+      background: var(--border-2);
+      border-radius: 2px;
+    }
+    .pb-screen-lines {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 22px 0 8px;
+    }
+    .pb-line {
+      height: 5px;
+      border-radius: 2px;
+      background: var(--surface-2);
+    }
+    .pb-line.w-full  { width: 100%; }
+    .pb-line.w-short { width: 55%; }
+    .pb-line.w-mid   { width: 75%; }
+    .pb-line.c-gold  { background: rgba(200, 169, 110, 0.22); }
+    .pb-line.c-teal  { background: rgba(61, 158, 140, 0.20); }
+    .pb-screen-name {
+      font-family: var(--ff-mono);
+      font-size: 0.48rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-2);
+    }
+
+    .modal-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px 40px;
+      padding: 32px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+    }
+    .modal-meta-item.full { grid-column: 1 / -1; }
+
+    .modal-meta-label {
+      font-family: var(--ff-mono);
+      font-size: 0.55rem;
+      letter-spacing: 0.20em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      margin-bottom: 8px;
+    }
+    .modal-meta-value {
+      font-size: 0.90rem;
+      color: var(--text-1);
+    }
+    .modal-stack-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .modal-stack-pills span {
+      font-family: var(--ff-mono);
+      font-size: 0.55rem;
+      letter-spacing: 0.10em;
+      color: var(--text-2);
+      border: 1px solid var(--border-2);
+      padding: 3px 9px;
+      border-radius: 2px;
+    }
+
+    .modal-description {
+      font-size: 0.93rem;
+      color: var(--text-2);
+      line-height: 1.82;
+      margin-bottom: 36px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .modal-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--ff-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-1);
+      border: 1px solid var(--border-2);
+      padding: 12px 20px;
+      border-radius: 2px;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+    .modal-btn svg {
+      width: 11px;
+      height: 11px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .modal-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .modal-btn.primary {
+      background: var(--gold);
+      color: var(--bg);
+      border-color: var(--gold);
+    }
+    .modal-btn.primary:hover {
+      background: transparent;
+      color: var(--gold);
+    }
+
+    /* ==============================================
+       13 — RESPONSIVE — TABLET / DESKTOP
+    ============================================== */
+    @media (min-width: 640px) {
+      .client-card-body {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+      .client-card-body .client-card-footer {
+        flex-direction: column;
+        align-items: flex-end;
+        border-top: none;
+        padding-top: 0;
+        min-width: 100px;
+        flex-shrink: 0;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .nav-links  { display: flex; }
+      .nav-burger { display: none; }
+
+      .work-item-inner {
+        grid-template-columns: 1fr 1fr;
+        gap: 52px;
+      }
+      .work-item:nth-child(even) .work-img-wrap { order: 2; }
+      .work-item:nth-child(even) .work-meta      { order: 1; }
+
+      .capabilities-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 80px;
+      }
+
+      .about-grid {
+        grid-template-columns: 260px 1fr;
+        gap: 64px;
+      }
+
+      .modal-meta {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .modal-meta-item.full { grid-column: 1 / -1; }
+    }
+
+    @media (min-width: 1024px) {
+      .work-item-inner {
+        grid-template-columns: 55fr 45fr;
+        gap: 72px;
+      }
+      .work-item:nth-child(even) .work-item-inner {
+        grid-template-columns: 45fr 55fr;
+      }
+
+      .about-grid {
+        grid-template-columns: 300px 1fr;
+        gap: 72px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Scroll progress bar -->
+  <div class="scroll-bar" id="scrollBar"></div>
+
+  <!-- Custom cursor (desktop only) -->
+  <div class="cursor-dot"  id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- ============================================
+       NAVIGATION
+  ============================================ -->
+  <nav class="nav" id="nav">
+    <a href="#entry" class="nav-logo">AN</a>
+    <ul class="nav-links">
+      <li><a href="#work">Work</a></li>
+      <li><a href="#capabilities">Capabilities</a></li>
+      <li><a href="#clients">Client Work</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <button class="nav-burger" id="navBurger" aria-label="Toggle navigation">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </nav>
+
+  <div class="nav-drawer" id="navDrawer" aria-hidden="true">
+    <a href="#work">Work</a>
+    <a href="#capabilities">Capabilities</a>
+    <a href="#clients">Client Work</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </div>
+
+  <!-- ============================================
+       01 — ENTRY
+  ============================================ -->
+  <section id="entry">
+    <div class="entry">
+      <span class="entry-label">Alberto Nicco</span>
+      <h1 class="entry-title">
+        <span class="entry-line-1">Front-end Developer</span>
+        <span class="entry-line-2">&amp; Cinema Engineer.</span>
+      </h1>
+      <p class="entry-sub">
+        Building interfaces that move —<br>digitally and on screen.
+      </p>
+      <a href="#work" class="entry-cta">
+        View Work
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"/>
+          <polyline points="12 5 19 12 12 19"/>
+        </svg>
+      </a>
+      <span class="entry-scroll" aria-hidden="true">scroll</span>
+    </div>
+  </section>
+
+  <!-- ============================================
+       02 — SELECTED WORK
+  ============================================ -->
+  <section id="work" class="section">
+    <div class="section-header reveal">
+      <span class="section-tag">Selected Work</span>
+      <span class="section-count">03</span>
+    </div>
+
+    <div class="work-list">
+
+      <!-- ── Project 1: La Calata di Soli ── -->
+      <article
+        class="work-item reveal"
+        data-project="calata"
+        role="button"
+        tabindex="0"
+        aria-label="Open La Calata di Soli case study"
+      >
+        <span class="work-year">2025</span>
+        <div class="work-item-inner">
+          <div class="work-img-wrap">
+            <img
+              src="Calatadisoli/Screen1.png"
+              alt="La Calata di Soli – desktop screenshot"
+              loading="lazy"
+            >
+          </div>
+          <div class="work-meta">
+            <p class="work-type">Web · React</p>
+            <h2 class="work-title">La Calata di Soli</h2>
+            <p class="work-desc">
+              Full-stack responsive website for a Sardinian B&amp;B.
+              From design to deployment — built in React with bilingual
+              support and direct booking integration.
+            </p>
+            <div class="work-stack">
+              <span class="work-tag">React</span>
+              <span class="work-tag">JavaScript</span>
+              <span class="work-tag">CSS</span>
+              <span class="work-tag">Netlify</span>
+            </div>
+            <span class="work-cta-label">
+              View case study
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <!-- ── Project 2: ShopDrop ── -->
+      <article
+        class="work-item reveal reveal-d1"
+        data-project="shopdrop"
+        role="button"
+        tabindex="0"
+        aria-label="Open ShopDrop case study"
+      >
+        <span class="work-year">2024</span>
+        <div class="work-item-inner">
+          <div class="work-img-wrap">
+            <img
+              src="ShopDrop/CST_home.png"
+              alt="ShopDrop – customer interface"
+              loading="lazy"
+            >
+          </div>
+          <div class="work-meta">
+            <p class="work-type">Mobile · Android</p>
+            <h2 class="work-title">ShopDrop</h2>
+            <p class="work-desc">
+              Three-interface Android app for a smart locker grocery
+              delivery system. Customer, courier, and admin flows
+              connected through Firebase and physical hardware with
+              QR scanning.
+            </p>
+            <div class="work-stack">
+              <span class="work-tag">Kotlin</span>
+              <span class="work-tag">Jetpack Compose</span>
+              <span class="work-tag">Firebase</span>
+              <span class="work-tag">Arduino</span>
+            </div>
+            <span class="work-cta-label">
+              View case study
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <!-- ── Project 3: PlantBuddy ── -->
+      <article
+        class="work-item reveal reveal-d2"
+        data-project="plantbuddy"
+        role="button"
+        tabindex="0"
+        aria-label="Open PlantBuddy case study"
+      >
+        <span class="work-year">2023</span>
+        <div class="work-item-inner">
+          <div class="work-img-wrap">
+            <div class="work-img-placeholder">
+              <span class="work-img-placeholder-text">
+                PlantBuddy · 7 screens · Kotlin / Compose
+              </span>
+            </div>
+          </div>
+          <div class="work-meta">
+            <p class="work-type">Mobile · UX Design</p>
+            <h2 class="work-title">PlantBuddy</h2>
+            <p class="work-desc">
+              Consumer app for connecting plant owners with trusted
+              sitters during travel. UX research to Kotlin implementation
+              — designed to make a care-based exchange feel trustworthy.
+            </p>
+            <div class="work-stack">
+              <span class="work-tag">Kotlin</span>
+              <span class="work-tag">Jetpack Compose</span>
+              <span class="work-tag">Firebase</span>
+              <span class="work-tag">MVVM</span>
+            </div>
+            <span class="work-cta-label">
+              View case study
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ============================================
+       03 — CAPABILITIES
+  ============================================ -->
+  <section id="capabilities" class="section capabilities-section">
+    <div class="section-header reveal">
+      <span class="section-tag">Capabilities</span>
+    </div>
+
+    <div class="capabilities-grid">
+
+      <div class="reveal">
+        <p class="cap-col-label">What I build</p>
+        <ul class="cap-list">
+          <li class="cap-item">
+            <span class="cap-area">Web Interfaces</span>
+            <span class="cap-tools">React · JavaScript · HTML · CSS</span>
+          </li>
+          <li class="cap-item">
+            <span class="cap-area">Mobile Applications</span>
+            <span class="cap-tools">Kotlin · Jetpack Compose · Firebase · Android Studio</span>
+          </li>
+          <li class="cap-item">
+            <span class="cap-area">Motion &amp; Post-Production</span>
+            <span class="cap-tools">After Effects · DaVinci Resolve · Premiere Pro · Blender</span>
+          </li>
+          <li class="cap-item">
+            <span class="cap-area">3D &amp; Real-time Environments</span>
+            <span class="cap-tools">Blender · Unity · Unreal Engine</span>
+          </li>
+          <li class="cap-item">
+            <span class="cap-area">Backend &amp; Data</span>
+            <span class="cap-tools">Firebase · SQL · Java · C#</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="cap-text reveal reveal-d1">
+        <p>
+          <strong>Every project starts from the question a user is asking,</strong>
+          not the technology that answers it.
+          Structure before stack. Clarity before cleverness.
+        </p>
+        <p>
+          My background in cinema taught me that the best interface is
+          the one that disappears — the story remains. A well-structured
+          codebase and a well-edited film solve the same problem:
+          removing everything that shouldn't be there.
+        </p>
+        <p>
+          I use Claude Code to compress development time without
+          compressing quality, delivering complete, tested products on
+          timelines larger teams don't match.
+        </p>
+        <p>
+          <strong>M.Sc. Cinema &amp; Media Engineering</strong> —
+          Politecnico di Torino, 108/110.
+          B.Sc. Cinema Engineering, 99/110.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================
+       04 — CLIENT WORK
+  ============================================ -->
+  <section id="clients" class="section clients-section">
+    <div class="section-header reveal">
+      <span class="section-tag">Client Work</span>
+      <span class="section-count">01 / 03</span>
+    </div>
+
+    <p class="clients-intro reveal">
+      Functional demos and deployments for real businesses.
+      Full-stack HTML/CSS/JS — built to be owned, not maintained.
+    </p>
+
+    <div class="client-card reveal">
+      <div class="client-card-img">
+        <img
+          src="../Mockup/Winchester/foto/ext-night.jpg"
+          alt="Winchester Saloon – exterior night shot"
+          loading="lazy"
+        >
+      </div>
+      <div class="client-card-body">
+        <div>
+          <p class="client-card-type">Web Mockup · Vanilla Stack</p>
+          <h3 class="client-card-title">Winchester Saloon</h3>
+          <p class="client-card-desc">
+            Single-page site concept for a local pub in Trofarello (TO).
+            Palette, typography, and copy derived directly from the venue's
+            character — not from a template. Mobile-first, zero dependencies,
+            seven sections complete.
+          </p>
+          <div class="client-card-footer">
+            <span class="client-card-year">2026</span>
+            <a
+              href="../Mockup/Winchester/winchester_mockup.html"
+              target="_blank"
+              rel="noopener"
+              class="client-card-link"
+            >
+              Open demo
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="client-placeholders">
+      <div class="client-ph"><span>Coming Soon</span></div>
+      <div class="client-ph"><span>Coming Soon</span></div>
+    </div>
+
+  </section>
+
+  <!-- ============================================
+       05 — ABOUT
+  ============================================ -->
+  <section id="about" class="section about-section">
+    <div class="section-header reveal">
+      <span class="section-tag">About</span>
+    </div>
+
+    <div class="about-grid">
+
+      <div class="about-photo-wrap reveal">
+        <img
+          src="foto%20profilo/FotoPitchDef.PNG"
+          alt="Alberto Nicco"
+        >
+        <span class="about-photo-badge">Turin, Italy</span>
+      </div>
+
+      <div class="about-content">
+        <h2 class="about-name reveal">Alberto Nicco</h2>
+        <p class="about-role reveal reveal-d1">
+          Cinema &amp; Media Engineer · Front-end Developer
+        </p>
+
+        <div class="about-bio">
+          <p class="reveal reveal-d1">
+            <strong>Cinema &amp; Media Engineer (Politecnico di Torino, 108/110).</strong>
+            I build digital interfaces with a filmmaker's attention to
+            what to show, what to withhold, and precisely when to cut.
+          </p>
+          <p class="reveal reveal-d2">
+            My background spans front-end development, Android UX, and
+            post-production. These aren't parallel careers — they're the
+            same instinct applied to different substrates. I approach every
+            interface the way I approach an edit: with a clear intent for
+            how it should feel at the end.
+          </p>
+          <p class="reveal reveal-d3">
+            Currently working with <strong>Growtize Holding</strong> as
+            video editor and 2D animator. Available for web and mobile
+            projects.
+          </p>
+        </div>
+
+        <div class="about-links reveal reveal-d2">
+          <a
+            href="https://albertonicco.netlify.app/"
+            target="_blank"
+            rel="noopener"
+            class="about-link is-primary"
+          >
+            Film Portfolio
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"/>
+              <polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </a>
+          <a
+            href="https://github.com/albertonicco"
+            target="_blank"
+            rel="noopener"
+            class="about-link"
+          >
+            GitHub
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"/>
+              <polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </a>
+          <a href="mailto:albertonicco5@gmail.com" class="about-link">
+            Email
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================
+       FOOTER / CONTACT
+  ============================================ -->
+  <footer id="contact" class="footer-wrap">
+    <div class="footer">
+      <span class="footer-eyebrow reveal">Get in touch</span>
+      <h2 class="footer-headline reveal reveal-d1">
+        Let's build<br>something precise.
+      </h2>
+      <a href="mailto:albertonicco5@gmail.com" class="footer-email reveal reveal-d2">
+        albertonicco5@gmail.com
+      </a>
+      <div class="footer-social reveal reveal-d3">
+        <a href="https://github.com/albertonicco" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://albertonicco.netlify.app/" target="_blank" rel="noopener">Film Portfolio</a>
+        <a href="https://www.linkedin.com/in/albertonicco" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+      <div class="footer-bottom reveal">
+        <span>Alberto Nicco</span>
+        <span>&copy; 2026</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================
+       PROJECT MODAL
+  ============================================ -->
+  <div
+    class="modal-overlay"
+    id="modalOverlay"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    aria-labelledby="modalTitle"
+  >
+    <button class="modal-close-btn" id="modalCloseBtn" aria-label="Close project">&#x2715;</button>
+    <div class="modal" id="modalContent">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+  <!-- ============================================
+       JAVASCRIPT
+  ============================================ -->
+  <script>
+  'use strict';
+
+  /* ── Scroll progress bar ────────────────────── */
+  const scrollBar = document.getElementById('scrollBar');
+
+  function updateScrollProgress() {
+    const scrolled = window.scrollY;
+    const total    = document.documentElement.scrollHeight - window.innerHeight;
+    const pct      = total > 0 ? (scrolled / total) * 100 : 0;
+    scrollBar.style.setProperty('--scroll-pct', pct.toFixed(2) + '%');
+  }
+
+  window.addEventListener('scroll', updateScrollProgress, { passive: true });
+  updateScrollProgress();
+
+  /* ── Custom cursor ──────────────────────────── */
+  const cursorDot  = document.getElementById('cursorDot');
+  const cursorRing = document.getElementById('cursorRing');
+
+  let mouseX = -200, mouseY = -200;
+  let ringX  = -200, ringY  = -200;
+  let rafCursor;
+
+  document.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    if (cursorDot) {
+      cursorDot.style.left = mouseX + 'px';
+      cursorDot.style.top  = mouseY + 'px';
+    }
+  });
+
+  function animateRing() {
+    ringX += (mouseX - ringX) * 0.11;
+    ringY += (mouseY - ringY) * 0.11;
+    if (cursorRing) {
+      cursorRing.style.left = ringX + 'px';
+      cursorRing.style.top  = ringY + 'px';
+    }
+    rafCursor = requestAnimationFrame(animateRing);
+  }
+  if (cursorRing) animateRing();
+
+  function addCursorHover(selector) {
+    document.querySelectorAll(selector).forEach(el => {
+      el.addEventListener('mouseenter', () => cursorRing && cursorRing.classList.add('expanded'));
+      el.addEventListener('mouseleave', () => cursorRing && cursorRing.classList.remove('expanded'));
+    });
+  }
+  addCursorHover('a, button, .work-item, .client-card, [role="button"]');
+
+  /* ── Navigation ────────────────────────────── */
+  const nav        = document.getElementById('nav');
+  const navBurger  = document.getElementById('navBurger');
+  const navDrawer  = document.getElementById('navDrawer');
+
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 30);
+  }, { passive: true });
+
+  navBurger.addEventListener('click', () => {
+    const isOpen = navBurger.classList.toggle('open');
+    navDrawer.classList.toggle('open', isOpen);
+    navDrawer.setAttribute('aria-hidden', String(!isOpen));
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+  });
+
+  navDrawer.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      navBurger.classList.remove('open');
+      navDrawer.classList.remove('open');
+      navDrawer.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    });
+  });
+
+  /* ── Scroll-reveal (IntersectionObserver) ───── */
+  const revealEls = document.querySelectorAll('.reveal');
+
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, {
+    threshold:  0.10,
+    rootMargin: '0px 0px -50px 0px'
+  });
+
+  revealEls.forEach(el => revealObserver.observe(el));
+
+  /* ── Project data ───────────────────────────── */
+  const PROJECTS = {
+    calata: {
+      type:  'Web — B&amp;B Website',
+      title: 'La Calata di Soli',
+      year:  '2025',
+      role:  'Full-stack Development',
+      stack: ['React', 'JavaScript', 'CSS', 'Netlify'],
+      screenshots: [
+        'Calatadisoli/Screen1.png',
+        'Calatadisoli/Immagine 2026-04-17 181719.png',
+        'Calatadisoli/Immagine 2026-04-17 181835.png'
+      ],
+      screenshotAlt: [
+        'La Calata di Soli – hero',
+        'La Calata di Soli – about section',
+        'La Calata di Soli – room gallery'
+      ],
+      description: `Full-stack responsive website for a Sardinian bed &amp; breakfast, built from scratch with React and deployed on Netlify. The site serves a dual audience — Italian and international guests — with a bilingual interface, a room showcase with photography gallery, and direct booking integration. The design draws its palette and atmosphere from the landscape itself: Mediterranean light, stone, and macchia. Every section was designed to answer the exact question a potential guest would ask at that moment in their scroll.`,
+      links: [
+        { label: 'Live Site', url: 'https://calatadisoli.com/', primary: true },
+        { label: 'GitHub',    url: 'https://github.com/albertonicco/Calata-di-Soli', primary: false }
+      ]
+    },
+
+    shopdrop: {
+      type:  'Mobile — Android App',
+      title: 'ShopDrop',
+      year:  '2024',
+      role:  'UX Research · Interaction Design · Kotlin',
+      stack: ['Kotlin', 'Jetpack Compose', 'Firebase Realtime DB', 'Arduino', 'C++'],
+      screenshots: [
+        'ShopDrop/CST_home.png',
+        'ShopDrop/CRR_home.png',
+        'ShopDrop/ADM_orders.png'
+      ],
+      screenshotAlt: [
+        'ShopDrop – customer interface',
+        'ShopDrop – courier interface',
+        'ShopDrop – admin orders panel'
+      ],
+      description: `Three-interface Android application for a smart locker grocery delivery system, developed for the Digital Interaction Design course at Politecnico di Torino (2023–24). Three completely independent UX flows — customer, courier, and admin — each built with its own mental model and interaction pattern, connected through a Firebase Realtime Database backend. The physical lockers use Arduino microcontrollers and ESP modules with QR scanning via ZXing. My contribution focused on the Social Research layer: user interviews, usability testing, and the interaction design decisions that shaped how trust and status transparency were communicated in each flow.`,
+      links: [
+        { label: 'GitHub', url: 'https://github.com/srgsmn/DID2324_G2', primary: false }
+      ]
+    },
+
+    plantbuddy: {
+      type:  'Mobile — UX Design &amp; Development',
+      title: 'PlantBuddy',
+      year:  '2023',
+      role:  'UX Research · Interaction Design · Android Development',
+      stack: ['Kotlin', 'Jetpack Compose', 'Firebase', 'MVVM', 'Material 3'],
+      screenshots: [],
+      screenshotAlt: [],
+      screens: ['Home', 'Explore', 'Entrust', 'My Plants', 'Messages', 'Profile'],
+      description: `Consumer-facing Android app for connecting plant owners with trusted sitters during travel. The core UX challenge: building sufficient trust between strangers for a care-based exchange that involves something people are genuinely attached to. The solution centers on a post-and-browse model — plant owners publish sitting requests with full plant profiles and care instructions, sitters browse and apply, both parties manage their relationship through in-app messaging and a sitting agreement. Architecture: MVVM with ViewModel state management, NavController for screen routing, Firebase Realtime Database for persistence. Seven primary screens, each designed to reduce friction at the exact moment users would otherwise abandon the flow.`,
+      links: []
+    }
+  };
+
+  /* ── Modal: open / close / render ──────────── */
+  const modalOverlay  = document.getElementById('modalOverlay');
+  const modalContent  = document.getElementById('modalContent');
+  const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+  function buildScreenshots(project) {
+    if (project.screenshots.length > 0) {
+      const imgs = project.screenshots.map((src, i) =>
+        `<img src="${src}" alt="${project.screenshotAlt[i] || project.title}" loading="lazy">`
+      ).join('');
+      return `<div class="modal-screenshots">${imgs}</div>`;
+    }
+
+    if (project.screens && project.screens.length > 0) {
+      const linePattern = `
+        <div class="pb-line c-gold w-short"></div>
+        <div class="pb-line w-full"></div>
+        <div class="pb-line w-mid"></div>
+        <div class="pb-line w-full"></div>
+        <div class="pb-line c-teal w-short"></div>
+        <div class="pb-line w-mid"></div>
+        <div class="pb-line w-full"></div>
+      `;
+      const screens = project.screens.map(name => `
+        <div class="pb-screen">
+          <div class="pb-screen-lines">${linePattern}</div>
+          <span class="pb-screen-name">${name}</span>
+        </div>
+      `).join('');
+      return `<div class="pb-screens-grid">${screens}</div>`;
+    }
+
+    return '';
+  }
+
+  function buildLinks(links) {
+    if (!links || links.length === 0) return '';
+    const buttons = links.map(l => `
+      <a
+        href="${l.url}"
+        target="_blank"
+        rel="noopener"
+        class="modal-btn ${l.primary ? 'primary' : ''}"
+      >
+        ${l.label}
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"/>
+          <polyline points="12 5 19 12 12 19"/>
+        </svg>
+      </a>
+    `).join('');
+    return `<div class="modal-actions">${buttons}</div>`;
+  }
+
+  function openModal(key) {
+    const p = PROJECTS[key];
+    if (!p) return;
+
+    const pills = p.stack.map(s => `<span>${s}</span>`).join('');
+
+    modalContent.innerHTML = `
+      <p class="modal-type">${p.type}</p>
+      <h2 class="modal-title" id="modalTitle">${p.title}</h2>
+      ${buildScreenshots(p)}
+      <div class="modal-meta">
+        <div class="modal-meta-item">
+          <p class="modal-meta-label">Year</p>
+          <p class="modal-meta-value">${p.year}</p>
+        </div>
+        <div class="modal-meta-item">
+          <p class="modal-meta-label">Role</p>
+          <p class="modal-meta-value">${p.role}</p>
+        </div>
+        <div class="modal-meta-item full">
+          <p class="modal-meta-label">Stack</p>
+          <div class="modal-stack-pills">${pills}</div>
+        </div>
+      </div>
+      <p class="modal-description">${p.description}</p>
+      ${buildLinks(p.links)}
+    `;
+
+    modalOverlay.classList.add('open');
+    modalOverlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+
+    // Re-register hover on newly added elements
+    addCursorHover('.modal-btn, .modal-close-btn');
+
+    // Focus trap: focus the close button
+    requestAnimationFrame(() => modalCloseBtn.focus());
+  }
+
+  function closeModal() {
+    modalOverlay.classList.remove('open');
+    modalOverlay.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  // Open on work item click / keyboard
+  document.querySelectorAll('.work-item[data-project]').forEach(item => {
+    item.addEventListener('click', () => openModal(item.dataset.project));
+    item.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openModal(item.dataset.project);
+      }
+    });
+  });
+
+  // Close on button, overlay click, or Escape
+  modalCloseBtn.addEventListener('click', closeModal);
+
+  modalOverlay.addEventListener('click', e => {
+    if (e.target === modalOverlay) closeModal();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && modalOverlay.classList.contains('open')) closeModal();
+  });
+
+  </script>
+</body>
+</html>
