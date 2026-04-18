@@ -56,8 +56,11 @@
     }
     html::-webkit-scrollbar { display: none; }
 
+    /* bg on html so fixed canvas at z-index:-1 shows above it */
+    html { background: var(--bg); }
+
     body {
-      background: var(--bg);
+      background: transparent;
       color: var(--text-1);
       font-family: var(--ff-sans);
       font-size: 16px;
@@ -1233,10 +1236,266 @@
         gap: 72px;
       }
     }
+
+    /* ==============================================
+       === MOTION: Global Gravity Grid ===
+       Fixed canvas behind the entire site.
+       Dots repel the cursor; spring back to home.
+       Palette: --gold, --teal only.
+    ============================================== */
+    #globalGrid {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0;
+      animation: heroFxFade 1.8s var(--ease-out) 0.6s forwards;
+    }
+    /* Hero overlay — kept only for timecode positioning */
+    .hero-fx {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Timecode columns — IN / OUT markers, editor-style */
+    .hero-tc {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-family: var(--ff-mono);
+      font-size: 0.54rem;
+      letter-spacing: 0.18em;
+      color: var(--text-2);
+      opacity: 0;
+      animation: heroFxFade 1.2s var(--ease-out) 1.3s forwards;
+      user-select: none;
+    }
+    .hero-tc-in  { left:  max(14px, calc(var(--pad-x) - 46px)); text-align: left;  }
+    .hero-tc-out { right: max(14px, calc(var(--pad-x) - 46px)); text-align: right; align-items: flex-end; }
+
+    .hero-tc-label {
+      font-size: 0.48rem;
+      letter-spacing: 0.28em;
+      color: var(--gold);
+      opacity: 0.75;
+    }
+    .hero-tc-value {
+      font-variant-numeric: tabular-nums;
+      color: var(--text-1);
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+    }
+    .hero-tc-marker {
+      display: inline-block;
+      width: 7px;
+      height: 1px;
+      background: var(--teal);
+      vertical-align: middle;
+      margin: 0 6px;
+    }
+    .hero-tc-sub {
+      font-size: 0.48rem;
+      letter-spacing: 0.22em;
+      color: var(--text-2);
+      opacity: 0.65;
+    }
+
+    /* Hide the vertical timecode columns on narrow screens — keep the title clean */
+    @media (max-width: 640px) {
+      .hero-tc { display: none; }
+    }
+
+    /* Ensure hero content stays above the fx layer */
+    .entry { position: relative; z-index: 1; }
+    .entry > *:not(.hero-fx) { position: relative; z-index: 2; }
+
+    @keyframes heroFxFade {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-fx-canvas,
+      .hero-fx-scan,
+      .hero-tc { animation: none; opacity: 1; }
+    }
+
+    /* ==============================================
+       === MOTION: Scroll Reveals & Hover Glow ===
+       1. Work items: alternating slide-in once on entry
+       2. All animated cards: top + bottom gold lines on hover only
+       3. Capabilities columns + client card: fade+slide on scroll
+    ============================================== */
+
+    /* --- Work items: scroll entry (once) --- */
+    .work-item.work-in {
+      opacity: 0;
+      transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out);
+      will-change: opacity, transform;
+    }
+    .work-item.work-in:nth-child(odd)  { transform: translateX(-64px); }
+    .work-item.work-in:nth-child(even) { transform: translateX( 64px); }
+    .work-item.work-in.work-visible    { opacity: 1; transform: none; }
+
+    /* --- Hover glow: horizontal lines top + bottom, gold, expand on hover --- */
+    /* Applied to: work items, capability columns, client card */
+    .glow-hover {
+      position: relative;
+    }
+    .glow-hover::before,
+    .glow-hover::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 1px;
+      background: var(--gold);
+      box-shadow: 0 0 8px 1px rgba(200, 169, 110, 0.45);
+      transition: width 0.55s var(--ease-out);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .glow-hover::before { top: 0; }
+    .glow-hover::after  { bottom: 0; }
+    .glow-hover:hover::before,
+    .glow-hover:hover::after { width: 100%; }
+
+    /* --- Capabilities columns: fade + slide up on scroll --- */
+    .cap-reveal {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.85s var(--ease-out), transform 0.85s var(--ease-out);
+    }
+    .cap-reveal.cap-visible { opacity: 1; transform: none; }
+    .cap-reveal:nth-child(2) { transition-delay: 0.14s; }
+
+    /* --- Client card: fade + slide up on scroll --- */
+    .client-reveal {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.85s var(--ease-out), transform 0.85s var(--ease-out);
+    }
+    .client-reveal.client-visible { opacity: 1; transform: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .work-item.work-in,
+      .work-item.work-in:nth-child(odd),
+      .work-item.work-in:nth-child(even),
+      .cap-reveal, .client-reveal {
+        opacity: 1; transform: none; transition: none;
+      }
+      .glow-hover::before, .glow-hover::after { display: none; }
+    }
+
+    /* ==============================================
+       === SKILL BARS ===
+    ============================================== */
+    .skill-bars-wrap {
+      margin-top: clamp(56px, 8vw, 88px);
+      padding-top: clamp(40px, 6vw, 64px);
+      border-top: 1px solid var(--border);
+    }
+    .skill-bars-label {
+      font-family: var(--ff-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 36px;
+    }
+    .skill-bars-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+    @media (min-width: 640px) {
+      .skill-bars-grid { grid-template-columns: 1fr 1fr; gap: 22px 52px; }
+    }
+
+    .skill-bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .skill-bar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .skill-bar-name {
+      font-family: var(--ff-mono);
+      font-size: 0.60rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      transition: color 0.35s;
+    }
+    .skill-bar-item.bar-fired .skill-bar-name { color: var(--text-1); }
+
+    .skill-bar-pct {
+      font-family: var(--ff-mono);
+      font-size: 0.56rem;
+      letter-spacing: 0.10em;
+      color: var(--gold);
+      opacity: 0;
+      transition: opacity 0.4s 0.65s;
+    }
+    .skill-bar-item.bar-fired .skill-bar-pct { opacity: 1; }
+
+    .skill-bar-track {
+      position: relative;
+      height: 2px;
+      background: var(--border);
+      border-radius: 1px;
+    }
+    .skill-bar-fill {
+      position: absolute;
+      left: 0; top: 0;
+      height: 100%;
+      width: 0%;
+      border-radius: 1px;
+      background: linear-gradient(90deg, var(--teal) 0%, var(--gold) 100%);
+      transition: width 1.15s cubic-bezier(0.0, 0.0, 0.2, 1),
+                  box-shadow 0.4s 0.8s;
+      box-shadow: none;
+    }
+    .skill-bar-item.bar-fired .skill-bar-fill {
+      box-shadow: 0 0 8px 1px rgba(200, 169, 110, 0.30);
+    }
+    .skill-bar-fill::after {
+      content: '';
+      position: absolute;
+      right: -2px; top: 50%;
+      transform: translateY(-50%);
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 6px 2px rgba(200, 169, 110, 0.55);
+      opacity: 0;
+      transition: opacity 0.3s 0.95s;
+    }
+    .skill-bar-item.bar-fired .skill-bar-fill::after { opacity: 1; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .skill-bar-fill { transition: none; }
+      .skill-bar-pct  { opacity: 1; transition: none; }
+      .skill-bar-fill::after { opacity: 1; transition: none; }
+    }
   </style>
 </head>
 
 <body>
+
+  <!-- Global gravity grid canvas (fixed, behind everything) -->
+  <canvas id="globalGrid" aria-hidden="true"></canvas>
 
   <!-- Scroll progress bar -->
   <div class="scroll-bar" id="scrollBar"></div>
@@ -1277,6 +1536,24 @@
   ============================================ -->
   <section id="entry">
     <div class="entry">
+
+      <!-- === MOTION: Hero Background (timecode only, grid is global) === -->
+      <div class="hero-fx" aria-hidden="true"></div>
+
+      <!-- Timecode IN column -->
+      <div class="hero-tc hero-tc-in" aria-hidden="true">
+        <span class="hero-tc-label">IN</span>
+        <span class="hero-tc-value" id="tcIn">00:00:00:00</span>
+        <span class="hero-tc-sub">src · 24fps</span>
+      </div>
+
+      <!-- Timecode OUT column -->
+      <div class="hero-tc hero-tc-out" aria-hidden="true">
+        <span class="hero-tc-label">OUT</span>
+        <span class="hero-tc-value" id="tcOut">00:00:00:00</span>
+        <span class="hero-tc-sub">rec · drift</span>
+      </div>
+
       <span class="entry-label">Alberto Nicco</span>
       <h1 class="entry-title">
         <span class="entry-line-1">Front-end Developer</span>
@@ -1302,10 +1579,10 @@
   <section id="work" class="section">
     <div class="section-header reveal">
       <span class="section-tag">Selected Work</span>
-      <span class="section-count">03</span>
+      <span class="section-count">04</span>
     </div>
 
-    <div class="work-list">
+    <div class="work-list glow-hover" style="--glow-skip:1">
 
       <!-- ── Project 1: La Calata di Soli ── -->
       <article
@@ -1402,13 +1679,6 @@
       >
         <span class="work-year">2023</span>
         <div class="work-item-inner">
-          <div class="work-img-wrap">
-            <div class="work-img-placeholder">
-              <span class="work-img-placeholder-text">
-                PlantBuddy · 7 screens · Kotlin / Compose
-              </span>
-            </div>
-          </div>
           <div class="work-meta">
             <p class="work-type">Mobile · UX Design</p>
             <h2 class="work-title">PlantBuddy</h2>
@@ -1434,6 +1704,49 @@
         </div>
       </article>
 
+      <!-- ── Project 4: Portfolio Videomaker ── -->
+      <article
+        class="work-item reveal reveal-d3"
+        data-project="videomaker"
+        role="button"
+        tabindex="0"
+        aria-label="Open Portfolio Videomaker case study"
+      >
+        <span class="work-year">2024</span>
+        <div class="work-item-inner">
+          <div class="work-img-wrap">
+            <img
+              src="Portfoliofilm/Immagine%202026-04-18%20173928.png"
+              alt="Portfolio Videomaker – homepage"
+              loading="lazy"
+            >
+          </div>
+          <div class="work-meta">
+            <p class="work-type">Web · TypeScript</p>
+            <h2 class="work-title">Portfolio Videomaker</h2>
+            <p class="work-desc">
+              Front-end portfolio for commercial filmmaking and directorial
+              work, built with TypeScript and integrated with Claude Code for
+              AI-assisted development. Designed for visual precision and fast
+              cross-device performance.
+            </p>
+            <div class="work-stack">
+              <span class="work-tag">TypeScript</span>
+              <span class="work-tag">Front-end</span>
+              <span class="work-tag">Claude Code</span>
+              <span class="work-tag">Netlify</span>
+            </div>
+            <span class="work-cta-label">
+              View case study
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+      </article>
+
     </div>
   </section>
 
@@ -1445,7 +1758,7 @@
       <span class="section-tag">Capabilities</span>
     </div>
 
-    <div class="capabilities-grid">
+    <div class="capabilities-grid" id="capGrid">
 
       <div class="reveal">
         <p class="cap-col-label">What I build</p>
@@ -1498,6 +1811,79 @@
       </div>
 
     </div>
+
+    <!-- Skill bars -->
+    <div class="skill-bars-wrap" id="skillBarsWrap">
+      <p class="skill-bars-label">Proficiency</p>
+      <div class="skill-bars-grid">
+
+        <div class="skill-bar-item" data-bar="92">
+          <div class="skill-bar-header">
+            <span class="skill-bar-name">HTML / CSS</span>
+            <span class="skill-bar-pct">92%</span>
+          </div>
+          <div class="skill-bar-track"><div class="skill-bar-fill"></div></div>
+        </div>
+
+        <div class="skill-bar-item" data-bar="88">
+          <div class="skill-bar-header">
+            <span class="skill-bar-name">UI / UX Design</span>
+            <span class="skill-bar-pct">88%</span>
+          </div>
+          <div class="skill-bar-track"><div class="skill-bar-fill"></div></div>
+        </div>
+
+        <div class="skill-bar-item" data-bar="85">
+          <div class="skill-bar-header">
+            <span class="skill-bar-name">JavaScript</span>
+            <span class="skill-bar-pct">85%</span>
+          </div>
+          <div class="skill-bar-track"><div class="skill-bar-fill"></div></div>
+        </div>
+
+        <div class="skill-bar-item" data-bar="91">
+          <div class="skill-bar-header">
+            <span class="skill-bar-name">Responsive Design</span>
+            <span class="skill-bar-pct">91%</span>
+          </div>
+          <div class="skill-bar-track"><div class="skill-bar-fill"></div></div>
+        </div>
+
+        <div class="skill-bar-item" data-bar="80">
+          <div class="skill-bar-header">
+            <span class="skill-bar-name">React</span>
+            <span class="skill-bar-pct">80%</span>
+          </div>
+          <div class="skill-bar-track"><div class="skill-bar-fill"></div></div>
+        </div>
+
+        <div class="skill-bar-item" data-bar="82">
+          <div class="skill-bar-header">
+            <span class="skill-bar-name">Git &amp; Version Control</span>
+            <span class="skill-bar-pct">82%</span>
+          </div>
+          <div class="skill-bar-track"><div class="skill-bar-fill"></div></div>
+        </div>
+
+        <div class="skill-bar-item" data-bar="70">
+          <div class="skill-bar-header">
+            <span class="skill-bar-name">TypeScript</span>
+            <span class="skill-bar-pct">70%</span>
+          </div>
+          <div class="skill-bar-track"><div class="skill-bar-fill"></div></div>
+        </div>
+
+        <div class="skill-bar-item" data-bar="94">
+          <div class="skill-bar-header">
+            <span class="skill-bar-name">AI Integration</span>
+            <span class="skill-bar-pct">94%</span>
+          </div>
+          <div class="skill-bar-track"><div class="skill-bar-fill"></div></div>
+        </div>
+
+      </div>
+    </div>
+
   </section>
 
   <!-- ============================================
@@ -1514,7 +1900,7 @@
       Full-stack HTML/CSS/JS — built to be owned, not maintained.
     </p>
 
-    <div class="client-card reveal">
+    <div class="client-card glow-hover client-reveal">
       <div class="client-card-img">
         <img
           src="../Mockup/Winchester/foto/ext-night.jpg"
@@ -1821,6 +2207,28 @@
       ]
     },
 
+    videomaker: {
+      type:  'Web — TypeScript Portfolio',
+      title: 'Portfolio Videomaker',
+      year:  '2024',
+      role:  'Front-end Development · AI Integration',
+      stack: ['TypeScript', 'Front-end', 'Claude Code', 'Netlify'],
+      screenshots: [
+        'Portfoliofilm/Immagine 2026-04-18 173928.png',
+        'Portfoliofilm/Immagine 2026-04-18 173956.png',
+        'Portfoliofilm/Immagine 2026-04-18 174009.png'
+      ],
+      screenshotAlt: [
+        'Portfolio Videomaker – homepage',
+        'Portfolio Videomaker – projects section',
+        'Portfolio Videomaker – about section'
+      ],
+      description: `Personal portfolio website for commercial filmmaking, short film direction, and video editing work, built with TypeScript-first front-end architecture. Integrated with Claude Code for AI-assisted development workflows, enabling faster iteration without sacrificing output quality. The site is structured around visual hierarchy and performance — optimised for cross-device delivery and designed to let the work speak rather than the interface.`,
+      links: [
+        { label: 'Visit Site', url: 'https://albertonicco.netlify.app/', primary: true }
+      ]
+    },
+
     plantbuddy: {
       type:  'Mobile — UX Design &amp; Development',
       title: 'PlantBuddy',
@@ -1955,6 +2363,313 @@
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && modalOverlay.classList.contains('open')) closeModal();
   });
+
+  /* ============================================
+     === MOTION: Global Gravity Grid ===
+     Single canvas fixed behind all content.
+     Dots repel cursor with gaussian falloff,
+     spring back with critically-damped physics.
+     Timecode IN/OUT live in the hero DOM only.
+  ============================================ */
+  (function initHeroFx() {
+    const canvas = document.getElementById('globalGrid');
+    const tcInEl  = document.getElementById('tcIn');
+    const tcOutEl = document.getElementById('tcOut');
+    if (!canvas) return;
+
+    const prefersReduce =
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const ctx = canvas.getContext('2d');
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let W = 0, H = 0;
+
+    const styles = getComputedStyle(document.documentElement);
+    const goldHex = (styles.getPropertyValue('--gold') || '#C8A96E').trim();
+    const tealHex = (styles.getPropertyValue('--teal') || '#3D9E8C').trim();
+
+    let points = [];
+
+    function getSpacing() {
+      return Math.round(Math.max(42, Math.min(72, Math.min(W, H) / 14)));
+    }
+
+    function buildGrid() {
+      points = [];
+      const sp = getSpacing();
+      const cols = Math.ceil(W / sp) + 2;
+      const rows = Math.ceil(H / sp) + 2;
+      const offX = (W - (cols - 1) * sp) / 2;
+      const offY = (H - (rows - 1) * sp) / 2;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const hx = offX + c * sp;
+          const hy = offY + r * sp;
+          points.push({ hx, hy, x: hx, y: hy, vx: 0, vy: 0 });
+        }
+      }
+    }
+
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width  = Math.max(1, Math.floor(W * dpr));
+      canvas.height = Math.max(1, Math.floor(H * dpr));
+      canvas.style.width  = W + 'px';
+      canvas.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildGrid();
+    }
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+
+    // Pointer — canvas covers viewport so coords are direct clientX/Y
+    let rawMx = -9999, rawMy = -9999;
+    let mx = -9999, my = -9999;
+    let mInfluence = 0, mTargetInfluence = 0;
+
+    window.addEventListener('pointermove', (e) => {
+      rawMx = e.clientX;
+      rawMy = e.clientY;
+      mTargetInfluence = 1;
+    }, { passive: true });
+    window.addEventListener('pointerleave', () => { mTargetInfluence = 0; });
+    window.addEventListener('blur', () => { mTargetInfluence = 0; });
+
+    // Timecode
+    const FPS = 24;
+    let tcInFrames  = 0;
+    let tcOutFrames = 1 * 60 * 60 * FPS;
+    let lastTcDraw  = 0;
+
+    function framesToTc(f) {
+      f = Math.max(0, Math.floor(f));
+      const ff = f % FPS;
+      const s  = Math.floor(f / FPS) % 60;
+      const m  = Math.floor(f / (FPS * 60)) % 60;
+      const h  = Math.floor(f / (FPS * 3600)) % 100;
+      const pad = n => (n < 10 ? '0' + n : '' + n);
+      return `${pad(h)}:${pad(m)}:${pad(s)}:${pad(ff)}`;
+    }
+
+    const SPRING  = 0.045;
+    const DAMPING = 0.82;
+    const PUSH    = 1800;
+
+    let last = performance.now();
+    let running = true;
+
+    function frame(now) {
+      if (!running) return;
+      const dt = Math.min(64, now - last);
+      last = now;
+
+      ctx.clearRect(0, 0, W, H);
+
+      if (mx < -1000) { mx = rawMx; my = rawMy; }
+      mx += (rawMx - mx) * 0.22;
+      my += (rawMy - my) * 0.22;
+      mInfluence += (mTargetInfluence - mInfluence) * 0.10;
+
+      if (!prefersReduce) {
+        const radius   = Math.max(140, Math.min(W, H) * 0.22);
+        const radiusSq = radius * radius;
+        const influence = mInfluence;
+
+        // Title band in hero — dim dots where heading lives
+        const heroH = window.innerHeight;
+        const titleTop    = heroH * 0.28;
+        const titleBottom = heroH * 0.64;
+        const titleFeather = 80;
+
+        ctx.lineWidth = 1;
+
+        for (let i = 0; i < points.length; i++) {
+          const p = points[i];
+
+          if (influence > 0.01) {
+            const dx = p.x - mx;
+            const dy = p.y - my;
+            const distSq = dx * dx + dy * dy;
+            if (distSq < radiusSq && distSq > 0.1) {
+              const dist = Math.sqrt(distSq);
+              const falloff = Math.exp(-distSq / (radiusSq * 0.45));
+              const force = (PUSH * falloff * influence) / Math.max(dist, 8);
+              p.vx += (dx / dist) * force * 0.016;
+              p.vy += (dy / dist) * force * 0.016;
+            }
+          }
+
+          p.vx += (p.hx - p.x) * SPRING;
+          p.vy += (p.hy - p.y) * SPRING;
+          p.vx *= DAMPING;
+          p.vy *= DAMPING;
+          p.x  += p.vx;
+          p.y  += p.vy;
+
+          // Title-band legibility mask (only for points in hero viewport area)
+          let titleMask = 1;
+          if (p.hy < heroH) {
+            if (p.y > titleTop && p.y < titleBottom) {
+              titleMask = 0.07;
+            } else if (p.y >= titleTop - titleFeather && p.y <= titleTop) {
+              titleMask = 0.07 + 0.93 * ((titleTop - p.y) / titleFeather);
+            } else if (p.y >= titleBottom && p.y <= titleBottom + titleFeather) {
+              titleMask = 0.07 + 0.93 * ((p.y - titleBottom) / titleFeather);
+            }
+          }
+
+          const offset = Math.hypot(p.x - p.hx, p.y - p.hy);
+
+          // Base dot
+          ctx.globalAlpha = 0.28 * titleMask;
+          ctx.fillStyle = goldHex;
+          ctx.beginPath();
+          ctx.arc(p.hx, p.hy, 1.0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Displaced trail + live dot
+          if (offset > 0.6) {
+            const df = Math.min(1, offset / 40);
+            ctx.globalAlpha = 0.5 * df * titleMask;
+            ctx.strokeStyle = tealHex;
+            ctx.beginPath();
+            ctx.moveTo(p.hx, p.hy);
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+
+            ctx.globalAlpha = Math.min(1, 0.5 + 0.5 * df) * titleMask;
+            ctx.fillStyle = goldHex;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 1.5 + df * 0.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Cursor halo
+        if (mInfluence > 0.05) {
+          const radius = Math.max(140, Math.min(W, H) * 0.22);
+          ctx.globalAlpha = mInfluence * 0.14;
+          ctx.strokeStyle = goldHex;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(mx, my, radius * 0.35, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.globalAlpha = 1;
+      }
+
+      // Timecode (hero only)
+      if (tcInEl && tcOutEl) {
+        const frameDelta = (dt / 1000) * FPS;
+        tcInFrames  += frameDelta;
+        tcOutFrames -= frameDelta;
+        if (tcOutFrames < 0) tcOutFrames = 1 * 60 * 60 * FPS;
+        if (now - lastTcDraw > 80) {
+          lastTcDraw = now;
+          tcInEl.textContent  = framesToTc(tcInFrames);
+          tcOutEl.textContent = framesToTc(tcOutFrames);
+        }
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { running = false; }
+      else if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
+    });
+
+    requestAnimationFrame(frame);
+  })();
+
+  /* ============================================
+     === MOTION: Scroll Reveals ===
+  ============================================ */
+  (function initScrollReveals() {
+
+    // --- Work items: alternating slide-in, once ---
+    const workItems = document.querySelectorAll('#work .work-item');
+    workItems.forEach((el, i) => {
+      el.classList.add('work-in', 'glow-hover');
+      el.classList.remove('reveal', 'reveal-d1', 'reveal-d2', 'reveal-d3', 'reveal-d4', 'visible');
+      el.style.transitionDelay = (i * 80) + 'ms';
+    });
+
+    const workIO = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('work-visible');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+    workItems.forEach(el => workIO.observe(el));
+
+    // --- Capabilities columns: fade + slide up ---
+    const capCols = document.querySelectorAll('#capabilities .capabilities-grid > div');
+    capCols.forEach((el, i) => {
+      el.classList.add('cap-reveal', 'glow-hover');
+      el.classList.remove('reveal', 'reveal-d1', 'visible');
+      el.style.transitionDelay = (i * 140) + 'ms';
+    });
+
+    const capIO = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('cap-visible');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.10, rootMargin: '0px 0px -40px 0px' });
+    capCols.forEach(el => capIO.observe(el));
+
+    // --- Client card: fade + slide up ---
+    const clientCards = document.querySelectorAll('.client-reveal');
+    const clientIO = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('client-visible');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.10, rootMargin: '0px 0px -40px 0px' });
+    clientCards.forEach(el => clientIO.observe(el));
+
+  })();
+
+  /* ============================================
+     === SKILL BARS: viewport-triggered fill ===
+  ============================================ */
+  (function initSkillBars() {
+    const bars = document.querySelectorAll('.skill-bar-item[data-bar]');
+    if (!bars.length) return;
+
+    const barIO = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const item   = entry.target;
+        const target = parseInt(item.dataset.bar, 10);
+        const fill   = item.querySelector('.skill-bar-fill');
+        if (!fill) return;
+
+        // Stagger each bar by its index in the grid
+        const allBars  = Array.from(bars);
+        const idx      = allBars.indexOf(item);
+        const delay    = idx * 60; // ms between each bar start
+
+        setTimeout(() => {
+          item.classList.add('bar-fired');
+          fill.style.width = target + '%';
+        }, delay);
+
+        obs.unobserve(item);
+      });
+    }, { threshold: 0.25, rootMargin: '0px 0px -40px 0px' });
+
+    bars.forEach(bar => barIO.observe(bar));
+  })();
 
   </script>
 </body>
